@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Harian Digital kaii</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-image: url("{% static 'bg.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .overlay-bg {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.75));
+            min-height: 100vh;
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+        }
+        
+        /* Form Efek Kaca Premium (Glassmorphism) */
+        .real-card {
+            background: rgba(20, 20, 20, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 0, 0.25);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        .real-card:hover {
+            border-color: rgba(255, 0, 0, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(255, 0, 0, 0.15);
+        }
+
+        /* Input Form Transparan Modern */
+        .real-input {
+            background: rgba(255, 255, 255, 0.07) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: #ffffff !important;
+            border-radius: 8px !important;
+            padding: 10px 14px;
+            transition: all 0.3s ease !important;
+        }
+        .real-input:focus {
+            background: rgba(255, 255, 255, 0.12) !important;
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.4) !important;
+        }
+        .real-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Tombol Merah Fatui */
+        .btn-fatui {
+            background: linear-gradient(90deg, #990000, #dc3545);
+            border: none;
+            color: white;
+            padding: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        .btn-fatui:hover {
+            background: linear-gradient(90deg, #dc3545, #ff4d4d);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.5);
+            color: white;
+        }
+
+        /* Desain List Catatan Putih Sleek */
+        .note-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border-left: 5px solid #dc3545 !important;
+            transition: transform 0.2s ease;
+        }
+        .note-card:hover {
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay-bg">
+        <div class="container" style="max-width: 800px;">
+            <h1 class="text-center mb-4 text-white fw-bold text-uppercase" style="letter-spacing: 2px;">
+                Catatan Harian Digital <span class="text-danger" style="text-shadow: 0 0 10px rgba(220,53,69,0.6);">kaii</span>
+            </h1>
+            
+            <div class="card mb-5 real-card text-white">
+                <div class="card-body p-4">
+                    <h5 class="card-title text-danger fw-bold mb-4 text-uppercase" style="letter-spacing: 1px;">
+                        ⚔️ Tambah Catatan Baru
+                    </h5>
+                    <form method="POST" action="/add/">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-light">Judul Catatan</label>
+                            <input type="text" name="title" class="form-control real-input" placeholder="Masukkan judul..." required>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-light">Isi Catatan</label>
+                            <textarea name="content" class="form-control real-input" rows="4" placeholder="Tulis isi catatan di sini..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-fatui w-100">Simpan Catatan</button>
+                    </form>
+                </div>
+            </div>
+
+            <h3 class="mb-3 text-white fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 1.3rem;">📋 Semua Catatan</h3>
+            {% if notes %}
+                {% for note in notes %}
+                    <div class="card mb-3 shadow-sm note-card">
+                        <div class="card-body d-flex justify-content-between align-items-start p-3">
+                            <div>
+                                <h5 class="card-title fw-bold text-dark mb-1">{{ note.title }}</h5>
+                                <p class="card-text text-muted mb-2" style="white-space: pre-line;">{{ note.content }}</p>
+                                <small style="font-size: 0.8rem;" class="text-secondary d-block">📅 Dibuat pada: {{ note.created_at|date:"d M Y, H:i" }}</small>
+                            </div>
+                            
+                            <div class="d-flex align-self-center">
+                                <a href="/edit/{{ note.id }}/" class="btn btn-outline-dark btn-sm me-2 fw-bold px-3">Edit</a>
+                                <a href="/delete/{{ note.id }}/" class="btn btn-danger btn-sm fw-bold px-3" onclick="return confirm('Yakin ingin menghapus catatan ini?')">Hapus</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-light text-center bg-dark text-white border-0 real-card p-4">
+                    Belum ada catatan tersimpan. Silakan tambah di atas!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
